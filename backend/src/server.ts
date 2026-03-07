@@ -1,25 +1,42 @@
 import http from 'http';
 import { Server } from 'socket.io';
 import dotenv from 'dotenv';
-import app from './app';
 
 dotenv.config();
 
-const PORT = process.env.PORT || 3000;
-const httpServer = http.createServer(app);
+import app from './app';
+import { connectDB } from './config/database';
 
-// Socket.io setup — attached to same HTTP server
-const io = new Server(httpServer, {
-    cors: {
-        origin: process.env.FRONTEND_URL || 'http://localhost:4200',
-        methods: ['GET', 'POST']
-    }
-});
+const PORT = parseInt(process.env.PORT || '3000', 10);
+const FRONTEND_URL = process.env.FRONTEND_URL || 'http://localhost:4200';
 
-async function bootstrap() {
+async function bootstrap(): Promise<void> {
+    await connectDB();
+
+    const httpServer = http.createServer(app);
+
+    const io = new Server(httpServer, {
+        cors: {
+            origin: ['http://localhost:4200', FRONTEND_URL],
+            methods: ['GET', 'POST'],
+            credentials: true,
+        },
+        pingTimeout: 60000,
+        pingInterval: 25000,
+    });
+
     httpServer.listen(PORT, () => {
-        console.log(`🚀 Server running on port ${PORT}`);
+        console.log(`
+╔══════════════════════════════╗
+║  ⚡ CodeRoom API running      ║
+║  Port: ${PORT}                  ║
+║  Mode: ${process.env.NODE_ENV || 'development'}          ║
+╚══════════════════════════════╝`);
     });
 }
 
-bootstrap().catch(console.error);
+// Start the app
+bootstrap().catch((err) => {
+    console.error('Startup failed:', err);
+    process.exit(1);
+});
