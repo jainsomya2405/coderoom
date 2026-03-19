@@ -3,6 +3,7 @@ import cors from 'cors';
 import helmet from 'helmet';
 import rateLimit from 'express-rate-limit';
 import authRoutes from './routes/auth.routes';
+import executionRoutes from './routes/execution.routes';
 
 const app: Application = express();
 
@@ -27,6 +28,7 @@ app.use(express.json({ limit: '10mb' }));
 
 // Routes
 app.use('/api/auth', authRoutes);
+app.use('/api/execute', executionRoutes);
 
 // Health check endpoint
 app.get('/health', (_, res) => res.json({ status: 'ok' }));
