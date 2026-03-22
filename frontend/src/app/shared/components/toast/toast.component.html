@@ -1,1 +1,7 @@
-<p>toast works!</p>
+<div class="toast-container">
+    <div class="toast" *ngFor="let t of toastSvc.toasts()" [class]="'toast toast-' + t.type">
+        <span class="toast-icon">{{ icons[t.type] }}</span>
+        <span class="toast-msg">{{ t.message }}</span>
+        <button class="toast-close" (click)="toastSvc.remove(t.id)">×</button>
+    </div>
+</div>
