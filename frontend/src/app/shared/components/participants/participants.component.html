@@ -1,0 +1,8 @@
+<div class="participants">
+    @for (p of participants; track p.id) {
+    <div class="participant" [title]="p.name">
+        <div class="avatar">{{ p.name[0].toUpperCase() }}</div>
+        <span class="online-dot"></span>
+    </div>
+    }
+</div>
