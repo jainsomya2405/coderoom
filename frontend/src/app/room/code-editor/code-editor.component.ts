@@ -1,56 +1,90 @@
-import { Component, Input, Output, EventEmitter, OnInit, OnDestroy } from '@angular/core';
-import { MonacoEditorModule } from 'ngx-monaco-editor-v2';
-import { Subject, debounceTime, takeUntil } from 'rxjs';
-
-export interface EditorChange {
-  code: string;
-  language: string;
-}
+import {
+  Component, ElementRef, ViewChild, Input, Output,
+  EventEmitter, OnDestroy, afterNextRender, inject, NgZone
+} from '@angular/core';
+import * as monaco from 'monaco-editor';
+import { SupportedLanguage } from '../../core/types/index';
 
 @Component({
   selector: 'app-code-editor',
   standalone: true,
-  imports: [MonacoEditorModule],
   templateUrl: './code-editor.component.html',
   styleUrl: './code-editor.component.scss'
 })
-export class CodeEditorComponent implements OnInit, OnDestroy {
-  @Input() language = 'javascript';
-  @Input() initialCode = '';
-  @Input() readOnly = false;
-  @Output() codeChange = new EventEmitter<EditorChange>();
+export class CodeEditorComponent implements OnDestroy {
+  @ViewChild('editorContainer', { static: true })
+  editorContainer!: ElementRef<HTMLDivElement>;
 
-  code = '';
-  editorOptions = {
-    theme: 'vs-dark',
-    language: this.language,
-    fontSize: 14,
-    minimap: { enabled: false },
-    scrollBeyondLastLine: false,
-    readOnly: this.readOnly,
-    wordWrap: 'on' as const
-  };
+  @Output() codeChange = new EventEmitter<string>();
+  @Output() cursorMove = new EventEmitter<{ line: number; column: number }>();
 
-  private codeSubject$ = new Subject<string>();
-  private destroy$ = new Subject<void>();
+  private editor?: monaco.editor.IStandaloneCodeEditor;
+  private ngZone = inject(NgZone);
+  private suppressUpdate = false;
 
-  ngOnInit(): void {
-    this.code = this.initialCode;
-    // Debounce — don't emit on every single keystroke
-    this.codeSubject$.pipe(
-      debounceTime(300),
-      takeUntil(this.destroy$)
-    ).subscribe(code => {
-      this.codeChange.emit({ code, language: this.language });
+  constructor() {
+    // afterNextRender — Angular 17 lifecycle hook
+    // Runs once, after the first render, in browser only
+    afterNextRender(() => this.initEditor());
+  }
+
+  @Input() set language(lang: SupportedLanguage) {
+    if (this.editor) {
+      const model = this.editor.getModel();
+      if (model) monaco.editor.setModelLanguage(model, lang);
+    }
+  }
+
+  // Called by parent when remote code update arrives
+  setCodeFromRemote(code: string): void {
+    if (!this.editor) return;
+    // Suppress our own change event to avoid echo
+    this.suppressUpdate = true;
+    this.editor.setValue(code);
+    this.suppressUpdate = false;
+  }
+
+  private initEditor(): void {
+    // Tell Monaco where to load its workers from
+    (window as any).MonacoEnvironment = {
+      getWorkerUrl: (_: any, label: string) => {
+        if (label === 'typescript' || label === 'javascript')
+          return '/assets/monaco/vs/language/typescript/ts.worker.js';
+        return '/assets/monaco/vs/editor/editor.worker.js';
+      },
+    };
+
+    // Run Monaco OUTSIDE Angular's change detection zone
+    // Monaco fires events constantly — running in zone would trigger
+    // change detection on every keystroke → massive performance hit
+    this.ngZone.runOutsideAngular(() => {
+      this.editor = monaco.editor.create(this.editorContainer.nativeElement, {
+        language: 'javascript',
+        theme: 'vs-dark',
+        fontSize: 14,
+        minimap: { enabled: false },
+        automaticLayout: true,
+        scrollBeyondLastLine: false,
+        padding: { top: 16 },
+      });
+
+      this.editor.onDidChangeModelContent(() => {
+        if (this.suppressUpdate) return;
+        const code = this.editor!.getValue();
+        // Run back inside zone so Angular detects the emission
+        this.ngZone.run(() => this.codeChange.emit(code));
+      });
+
+      this.editor.onDidChangeCursorPosition(e => {
+        this.ngZone.run(() => this.cursorMove.emit({
+          line: e.position.lineNumber,
+          column: e.position.column,
+        }));
+      });
     });
   }
 
-  onCodeChange(code: string): void {
-    this.codeSubject$.next(code);
-  }
-
   ngOnDestroy(): void {
-    this.destroy$.next();   // ← Always unsubscribe! Prevents memory leaks
-    this.destroy$.complete();
+    this.editor?.dispose(); // Free memory — Monaco leaks if not disposed
   }
 }
