@@ -1,18 +1,18 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 
-import { RoomListComponent } from './room-list.component';
+import { ExecutionPanelComponent } from './execution-panel.component';
 
-describe('RoomListComponent', () => {
-  let component: RoomListComponent;
-  let fixture: ComponentFixture<RoomListComponent>;
+describe('ExecutionPanelComponent', () => {
+  let component: ExecutionPanelComponent;
+  let fixture: ComponentFixture<ExecutionPanelComponent>;
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      imports: [RoomListComponent]
+      imports: [ExecutionPanelComponent]
     })
     .compileComponents();
     
-    fixture = TestBed.createComponent(RoomListComponent);
+    fixture = TestBed.createComponent(ExecutionPanelComponent);
     component = fixture.componentInstance;
     fixture.detectChanges();
   });

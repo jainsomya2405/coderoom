@@ -1,0 +1,57 @@
+<div class="exec-panel">
+
+    <!-- Language + Run controls -->
+    <div class="exec-toolbar">
+        <select class="lang-select" [(ngModel)]="selectedLanguage">
+            <option *ngFor="let lang of languages" [value]="lang.id">
+                {{ lang.label }}
+            </option>
+        </select>
+
+        <button class="run-btn" (click)="runCode()" [disabled]="loading()">
+            <span *ngIf="!loading()">▶ Run Code</span>
+            <span *ngIf="loading()">⏳ Running...</span>
+        </button>
+    </div>
+
+    <!-- Stdin Input -->
+    <div class="stdin-section">
+        <label class="section-label">stdin (optional)</label>
+        <textarea class="stdin-input" [(ngModel)]="stdin" placeholder="Enter input for your program..."
+            rows="2"></textarea>
+    </div>
+
+    <!-- Output -->
+    <div class="output-section" *ngIf="result() || error()">
+
+        <!-- Status bar -->
+        <div class="status-bar" *ngIf="result()" [class.status-ok]="result()!.status === 'Accepted'"
+            [class.status-err]="result()!.status !== 'Accepted'">
+            <span>{{ result()!.status }}</span>
+            <span class="meta">⏱ {{ result()!.time }}s · 💾 {{ result()!.memory }} KB</span>
+        </div>
+
+        <!-- Error message -->
+        <div class="error-msg" *ngIf="error()">
+            ❌ {{ error() }}
+        </div>
+
+        <!-- stdout -->
+        <div *ngIf="result()?.stdout">
+            <div class="output-label stdout-lbl">stdout</div>
+            <pre class="output-pre stdout-pre">{{ result()!.stdout }}</pre>
+        </div>
+
+        <!-- stderr -->
+        <div *ngIf="result()?.stderr || result()?.compile_output">
+            <div class="output-label stderr-lbl">stderr / compile output</div>
+            <pre class="output-pre stderr-pre">{{ result()!.stderr || result()!.compile_output }}</pre>
+        </div>
+
+        <!-- No output -->
+        <div class="no-output" *ngIf="result() && !result()!.stdout && !result()!.stderr && !result()!.compile_output">
+            (no output)
+        </div>
+    </div>
+
+</div>

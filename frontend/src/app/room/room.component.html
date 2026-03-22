@@ -1,0 +1,5 @@
+<div class="room-layout">
+    <app-code-editor #editor [language]="language()" (codeChange)="onLocalCodeChange($event)"
+        (cursorMove)="onCursorMove($event)" />
+    <app-execution-panel [code]="currentCode"></app-execution-panel>
+</div>
