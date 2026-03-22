@@ -1,0 +1,63 @@
+<div class="dashboard">
+
+    <!-- Header -->
+    <header class="dash-header">
+        <div class="dash-brand">⚡ CodeRoom</div>
+        <div class="dash-user">
+            <span>{{ auth.currentUser()?.name }}</span>
+            <button class="logout-btn" (click)="auth.logout()">Logout</button>
+        </div>
+    </header>
+
+    <!-- Main content -->
+    <main class="dash-main">
+
+        <!-- Create Room Form -->
+        <div class="create-card">
+            <h2>New Interview Room</h2>
+            <div class="create-form">
+                <input class="input" [(ngModel)]="newTitle"
+                    placeholder="Room title (e.g. 'Frontend Interview — John')" />
+                <select class="select" [(ngModel)]="newLanguage">
+                    <option value="javascript">JavaScript</option>
+                    <option value="typescript">TypeScript</option>
+                    <option value="python">Python</option>
+                    <option value="java">Java</option>
+                    <option value="cpp">C++</option>
+                    <option value="go">Go</option>
+                </select>
+                <button class="create-btn" (click)="createRoom()" [disabled]="creating() || !newTitle.trim()">
+                    {{ creating() ? 'Creating...' : '+ Create Room' }}
+                </button>
+            </div>
+        </div>
+
+        <!-- Room List -->
+        <div class="rooms-section">
+            <h2>Your Rooms ({{ roomSvc.rooms().length }})</h2>
+
+            <div class="loading" *ngIf="roomSvc.loading()">Loading rooms...</div>
+
+            <div class="empty" *ngIf="!roomSvc.loading() && roomSvc.rooms().length === 0">
+                No rooms yet. Create your first interview room above.
+            </div>
+
+            <div class="room-grid">
+                <div class="room-card" *ngFor="let room of roomSvc.rooms()">
+                    <div class="room-card-top">
+                        <div class="room-lang">{{ room.language }}</div>
+                        <div class="room-active" [class.active]="room.isActive">
+                            {{ room.isActive ? '● Live' : '○ Inactive' }}
+                        </div>
+                    </div>
+                    <div class="room-title">{{ room.title }}</div>
+                    <div class="room-date">{{ room.createdAt | date:'MMM d, y' }}</div>
+                    <div class="room-actions">
+                        <button class="btn-enter" (click)="openRoom(room._id)">Enter Room →</button>
+                        <button class="btn-delete" (click)="deleteRoom(room._id)">✕</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+</div>

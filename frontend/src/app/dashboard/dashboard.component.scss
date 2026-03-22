@@ -1,0 +1,205 @@
+ .dashboard {
+     min-height: 100vh;
+     background: #07070f;
+     color: #e4e4f0;
+     font-family: 'Plus Jakarta Sans', sans-serif;
+ }
+
+ .dash-header {
+     padding: 14px 32px;
+     background: #0d0d1a;
+     border-bottom: 1px solid #1c1c32;
+     display: flex;
+     align-items: center;
+     justify-content: space-between;
+ }
+
+ .dash-brand {
+     font-weight: 800;
+     font-size: 1.1rem;
+     letter-spacing: -0.3px;
+ }
+
+ .dash-user {
+     display: flex;
+     align-items: center;
+     gap: 12px;
+     font-size: 0.84rem;
+     color: #7070a0;
+ }
+
+ .logout-btn {
+     background: rgba(239, 68, 68, 0.1);
+     border: 1px solid rgba(239, 68, 68, 0.2);
+     color: #fca5a5;
+     border-radius: 6px;
+     padding: 4px 12px;
+     font-size: 0.76rem;
+     cursor: pointer;
+ }
+
+ .dash-main {
+     max-width: 900px;
+     margin: 0 auto;
+     padding: 32px;
+ }
+
+ .create-card {
+     background: #111120;
+     border: 1px solid #1c1c32;
+     border-radius: 12px;
+     padding: 22px;
+     margin-bottom: 28px;
+ }
+
+ h2 {
+     font-size: 1rem;
+     font-weight: 700;
+     margin-bottom: 14px;
+ }
+
+ .create-form {
+     display: flex;
+     gap: 10px;
+     flex-wrap: wrap;
+ }
+
+ .input {
+     flex: 1;
+     min-width: 200px;
+     background: #060610;
+     border: 1px solid #1c1c32;
+     color: #e4e4f0;
+     border-radius: 7px;
+     padding: 9px 12px;
+     font-size: 0.86rem;
+ }
+
+ .input:focus {
+     outline: none;
+     border-color: #8b5cf6;
+ }
+
+ .select {
+     background: #060610;
+     border: 1px solid #1c1c32;
+     color: #e4e4f0;
+     border-radius: 7px;
+     padding: 9px 12px;
+     font-size: 0.86rem;
+     cursor: pointer;
+ }
+
+ .create-btn {
+     background: #7c3aed;
+     border: none;
+     color: white;
+     border-radius: 7px;
+     padding: 9px 18px;
+     font-weight: 700;
+     cursor: pointer;
+     white-space: nowrap;
+ }
+
+ .create-btn:disabled {
+     opacity: 0.5;
+     cursor: not-allowed;
+ }
+
+ .rooms-section {}
+
+ .loading,
+ .empty {
+     color: #55557a;
+     padding: 20px 0;
+     font-size: 0.86rem;
+ }
+
+ .room-grid {
+     display: grid;
+     grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+     gap: 12px;
+     margin-top: 12px;
+ }
+
+ .room-card {
+     background: #111120;
+     border: 1px solid #1c1c32;
+     border-radius: 11px;
+     padding: 16px;
+     display: flex;
+     flex-direction: column;
+     gap: 6px;
+ }
+
+ .room-card:hover {
+     border-color: #232340;
+ }
+
+ .room-card-top {
+     display: flex;
+     justify-content: space-between;
+     align-items: center;
+ }
+
+ .room-lang {
+     font-family: monospace;
+     font-size: 0.68rem;
+     color: #8b5cf6;
+     background: rgba(139, 92, 246, 0.1);
+     border: 1px solid rgba(139, 92, 246, 0.2);
+     border-radius: 4px;
+     padding: 2px 7px;
+ }
+
+ .room-active {
+     font-size: 0.68rem;
+     color: #55557a;
+ }
+
+ .room-active.active {
+     color: #22d3a4;
+ }
+
+ .room-title {
+     font-weight: 700;
+     font-size: 0.9rem;
+     line-height: 1.3;
+ }
+
+ .room-date {
+     font-size: 0.72rem;
+     color: #55557a;
+ }
+
+ .room-actions {
+     display: flex;
+     gap: 7px;
+     margin-top: 4px;
+ }
+
+ .btn-enter {
+     flex: 1;
+     background: rgba(139, 92, 246, 0.12);
+     border: 1px solid rgba(139, 92, 246, 0.25);
+     color: #c4b5fd;
+     border-radius: 6px;
+     padding: 6px 12px;
+     font-size: 0.76rem;
+     font-weight: 700;
+     cursor: pointer;
+ }
+
+ .btn-enter:hover {
+     background: rgba(139, 92, 246, 0.22);
+ }
+
+ .btn-delete {
+     background: rgba(239, 68, 68, 0.08);
+     border: 1px solid rgba(239, 68, 68, 0.2);
+     color: #fca5a5;
+     border-radius: 6px;
+     padding: 6px 9px;
+     font-size: 0.8rem;
+     cursor: pointer;
+ }
