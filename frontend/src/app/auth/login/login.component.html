@@ -4,18 +4,20 @@
         <div class="field">
             <label>Email</label>
             <input formControlName="email" type="email" placeholder="you@example.com" />
-            <span class="error" *ngIf="form.get('email')?.invalid && form.get('email')?.touched">
-                Valid email required
-            </span>
+            @if (form.get('email')?.invalid && form.get('email')?.touched) {
+            <span class="error">Valid email required</span>
+            }
         </div>
         <div class="field">
             <label>Password</label>
             <input formControlName="password" type="password" />
         </div>
-        <div class="error" *ngIf="errorMsg">{{ errorMsg }}</div>
-        <button type="submit" [disabled]="form.invalid || loading">
-            {{ loading ? 'Signing in...' : 'Sign In' }}
+        @if (error()) {
+        <div class="error-alert">{{ error() }}</div>
+        }
+        <button type="submit" [disabled]="form.invalid || loading()">
+            {{ loading() ? 'Signing in...' : 'Sign In' }}
         </button>
-        <a routerLink="/auth/register">No account? Register</a>
     </form>
+    <p>No account? <a routerLink="/auth/register">Register</a></p>
 </div>

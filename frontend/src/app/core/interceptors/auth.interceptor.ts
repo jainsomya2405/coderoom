@@ -2,26 +2,31 @@ import { HttpInterceptorFn, HttpErrorResponse } from '@angular/common/http';
 import { inject } from '@angular/core';
 import { Router } from '@angular/router';
 import { catchError, throwError } from 'rxjs';
-import { AuthService } from '../services/auth.service';
+import { environment } from '../../../environments/environment';
 
-// Angular 17 functional interceptor (no class needed!)
+// Functional interceptor — registered in app.config.ts
 export const authInterceptor: HttpInterceptorFn = (req, next) => {
-    const authService = inject(AuthService);
     const router = inject(Router);
-    const token = authService.getToken();
 
-    // Clone request and add Authorization header
-    const authReq = token
-        ? req.clone({ setHeaders: { Authorization: `Bearer ${token}` } })
+    // Only add withCredentials to our API calls, not third-party
+    const isApiCall = req.url.startsWith(environment.apiUrl);
+    const apiReq = isApiCall
+        ? req.clone({ withCredentials: true })
         : req;
 
-    return next(authReq).pipe(
+    return next(apiReq).pipe(
         catchError((error: HttpErrorResponse) => {
-            // 401 = token expired or invalid → logout
             if (error.status === 401) {
-                authService.logout();
+                // Token expired or invalid — redirect to login
                 router.navigate(['/auth/login']);
             }
+
+            if (error.status === 0) {
+                // Network error — server unreachable
+                console.error('Network error — is the backend running?');
+            }
+
+            // Re-throw so components can handle it
             return throwError(() => error);
         })
     );

@@ -1,72 +1,45 @@
-import { Injectable, signal } from '@angular/core';
+import { Injectable, inject, signal, computed } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { Router } from '@angular/router';
-import { tap } from 'rxjs/operators';
+import { Observable, tap } from 'rxjs';
 import { environment } from '../../../environments/environment';
-
-export interface User {
-  id: string;
-  name: string;
-  email: string;
-}
+import { IUser, ApiResponse } from '../types';
 
 @Injectable({ providedIn: 'root' })
 export class AuthService {
-  // Angular 17 Signals for reactive state
-  currentUser = signal<User | null>(null);
-  isAuthenticated = signal<boolean>(false);
+  // Use inject() — modern Angular, no constructor injection
+  private http = inject(HttpClient);
+  private router = inject(Router);
+  private readonly API = `${environment.apiUrl}/auth`;
 
-  constructor(private http: HttpClient, private router: Router) {
-    this.loadUserFromStorage();
+  // Angular Signal — reactive state without RxJS Subject
+  private _user = signal<IUser | null>(null);
+
+  // Public computed — readonly to external consumers
+  readonly user = computed(() => this._user());
+  readonly isAuthenticated = computed(() => !!this._user());
+
+  register(payload: { email: string; password: string; name: string }): Observable<ApiResponse<IUser>> {
+    return this.http.post<ApiResponse<IUser>>(`${this.API}/register`, payload, { withCredentials: true })
+      .pipe(tap(res => { if (res.data) this._user.set(res.data); }));
   }
 
-  private loadUserFromStorage(): void {
-    const token = localStorage.getItem('token');
-    const user = localStorage.getItem('user');
-    if (token && user) {
-      this.currentUser.set(JSON.parse(user));
-      this.isAuthenticated.set(true);
-    }
-  }
-
-  login(email: string, password: string) {
-    return this.http.post<{ success: boolean; data: { user: User; token: string } }>(
-      `${environment.apiUrl}/auth/login`,
-      { email, password }
-    ).pipe(
-      tap(res => {
-        if (res.success) this.storeAuth(res.data.user, res.data.token);
-      })
-    );
-  }
-
-  register(name: string, email: string, password: string) {
-    return this.http.post<{ success: boolean; data: { user: User; token: string } }>(
-      `${environment.apiUrl}/auth/register`,
-      { name, email, password }
-    ).pipe(
-      tap(res => {
-        if (res.success) this.storeAuth(res.data.user, res.data.token);
-      })
-    );
-  }
-
-  private storeAuth(user: User, token: string): void {
-    localStorage.setItem('token', token);
-    localStorage.setItem('user', JSON.stringify(user));
-    this.currentUser.set(user);
-    this.isAuthenticated.set(true);
+  login(payload: { email: string; password: string }): Observable<ApiResponse<IUser>> {
+    return this.http.post<ApiResponse<IUser>>(`${this.API}/login`, payload, { withCredentials: true })
+      .pipe(tap(res => { if (res.data) this._user.set(res.data); }));
   }
 
   logout(): void {
-    localStorage.removeItem('token');
-    localStorage.removeItem('user');
-    this.currentUser.set(null);
-    this.isAuthenticated.set(false);
-    this.router.navigate(['/auth/login']);
+    this.http.post(`${this.API}/logout`, {}, { withCredentials: true })
+      .subscribe(() => {
+        this._user.set(null);
+        this.router.navigate(['/auth/login']);
+      });
   }
 
-  getToken(): string | null {
-    return localStorage.getItem('token');
+  // Called on app startup to restore session from cookie
+  restoreSession(): Observable<ApiResponse<IUser>> {
+    return this.http.get<ApiResponse<IUser>>(`${this.API}/me`, { withCredentials: true })
+      .pipe(tap(res => { if (res.data) this._user.set(res.data); }));
   }
 }
