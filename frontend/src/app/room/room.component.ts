@@ -22,6 +22,7 @@ export class RoomComponent {
 
   language = signal<any>('javascript');
   participants = signal<{ id: string; name: string }[]>([]);
+  currentCode = '';
 
   ngOnInit(): void {
     this.socket.joinRoom(this.id, 'Interviewer');
@@ -49,7 +50,8 @@ export class RoomComponent {
   }
 
   onLocalCodeChange(code: string): void {
-    this.codeChange$.next(code); // feeds the debounce pipeline
+    this.currentCode = code;
+    this.codeChange$.next(code);
   }
 
   onCursorMove(pos: { line: number; column: number }): void {

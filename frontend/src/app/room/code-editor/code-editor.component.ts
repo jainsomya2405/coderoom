@@ -2,7 +2,7 @@ import {
   Component, ElementRef, ViewChild, Input, Output,
   EventEmitter, OnDestroy, afterNextRender, inject, NgZone
 } from '@angular/core';
-import * as monaco from 'monaco-editor';
+import * as monaco from 'monaco-editor/esm/vs/editor/editor.api';
 import { SupportedLanguage } from '../../core/types/index';
 
 @Component({

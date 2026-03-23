@@ -31,7 +31,7 @@ export class DashboardComponent {
         next: (res) => {
           this.newTitle = '';
           this.creating.set(false);
-          this.router.navigate(['/room', res.data._id]);
+          this.router.navigate(['/room', res.data!._id]);
         },
         error: () => this.creating.set(false)
       });

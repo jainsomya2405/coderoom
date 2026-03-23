@@ -1,0 +1,77 @@
+<div class="ai-panel">
+    <div class="ai-header">
+        🤖 AI Feedback
+        <button class="analyze-btn" (click)="analyze()" [disabled]="loading()">
+            {{ loading() ? 'Analyzing...' : 'Analyze Code' }}
+        </button>
+    </div>
+
+    <!-- Error -->
+    <div class="ai-error" *ngIf="error()">❌ {{ error() }}</div>
+
+    <!-- Loading state -->
+    <div class="ai-loading" *ngIf="loading()">
+        <div class="spinner"></div>
+        <span>Gemini is reviewing the code...</span>
+    </div>
+
+    <div class="ai-content" *ngIf="feedback() && !loading()">
+
+        <!-- Score + complexity -->
+        <div class="score-row">
+            <div class="score-card">
+                <div class="score-num">{{ feedback()!.overallScore }}</div>
+                <div class="score-lbl">/ 10</div>
+            </div>
+            <div class="complexity-badges">
+                <div class="badge">
+                    <span class="badge-lbl">Time</span>
+                    <span class="badge-val">{{ feedback()!.timeComplexity }}</span>
+                </div>
+                <div class="badge">
+                    <span class="badge-lbl">Space</span>
+                    <span class="badge-val">{{ feedback()!.spaceComplexity }}</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Summary -->
+        <p class="ai-summary">{{ feedback()!.summary }}</p>
+
+        <!-- Strengths -->
+        <div class="section-block" *ngIf="feedback()!.strengths.length">
+            <div class="block-title green-title">✅ Strengths</div>
+            <ul class="item-list">
+                <li *ngFor="let s of feedback()!.strengths">{{ s }}</li>
+            </ul>
+        </div>
+
+        <!-- Improvements -->
+        <div class="section-block" *ngIf="feedback()!.improvements.length">
+            <div class="block-title amber-title">⚡ Improvements</div>
+            <ul class="item-list">
+                <li *ngFor="let i of feedback()!.improvements">{{ i }}</li>
+            </ul>
+        </div>
+
+        <!-- Edge Cases -->
+        <div class="section-block" *ngIf="feedback()!.edgeCasesMissed.length">
+            <div class="block-title red-title">⚠️ Edge Cases Missed</div>
+            <ul class="item-list">
+                <li *ngFor="let e of feedback()!.edgeCasesMissed">{{ e }}</li>
+            </ul>
+        </div>
+
+        <!-- Suggested Solution -->
+        <div class="section-block" *ngIf="feedback()!.suggestedSolution">
+            <div class="block-title">💡 Suggested Solution</div>
+            <pre class="code-suggestion">{{ feedback()!.suggestedSolution }}</pre>
+        </div>
+
+    </div>
+
+    <!-- Empty state -->
+    <div class="ai-empty" *ngIf="!feedback() && !loading() && !error()">
+        Click "Analyze Code" to get AI-powered feedback on the candidate's solution.
+    </div>
+</div>

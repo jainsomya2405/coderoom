@@ -1,0 +1,34 @@
+<div class="notes-panel">
+    <div class="notes-header">
+        🔒 Interviewer Notes <span class="private-badge">PRIVATE</span>
+    </div>
+
+    <form [formGroup]="form" (ngSubmit)="save()" class="notes-form">
+        <!-- Ratings -->
+        <div class="ratings-section" formGroupName="ratings">
+            <div class="rating-row" *ngFor="let r of ratingFields">
+                <label class="rating-label">{{ r.label }}</label>
+                <div class="rating-stars">
+                    <button type="button" *ngFor="let s of [1,2,3,4,5]" class="star-btn"
+                        [class.active]="form.get('ratings.' + r.key)!.value >= s" (click)="setRating(r.key, s)">
+                        ★
+                    </button>
+                </div>
+                <span class="rating-val">{{ form.get('ratings.' + r.key)!.value }}/5</span>
+            </div>
+        </div>
+
+        <!-- Notes textarea -->
+        <div class="textarea-wrap">
+            <label class="field-label">Notes</label>
+            <textarea formControlName="text" class="notes-textarea" rows="8"
+                placeholder="Candidate observations, areas to probe further...">
+          </textarea>
+        </div>
+
+        <!-- Save button -->
+        <button type="submit" class="save-btn" [disabled]="saving()">
+            {{ saving() ? 'Saving...' : saved() ? '✓ Saved!' : 'Save Notes' }}
+        </button>
+    </form>
+</div>

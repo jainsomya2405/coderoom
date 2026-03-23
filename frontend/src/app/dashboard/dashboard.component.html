@@ -4,7 +4,7 @@
     <header class="dash-header">
         <div class="dash-brand">⚡ CodeRoom</div>
         <div class="dash-user">
-            <span>{{ auth.currentUser()?.name }}</span>
+            <span>{{ auth.user()?.name }}</span>
             <button class="logout-btn" (click)="auth.logout()">Logout</button>
         </div>
     </header>
