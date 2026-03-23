@@ -3,13 +3,13 @@ import jwt from 'jsonwebtoken';
 import type { AuthRequest } from '../types';
 
 export function requireAuth(req: AuthRequest, res: Response, next: NextFunction) {
-    const authHeader = req.headers.authorization;
+    // Try cookie first, then fall back to Bearer header
+    const token = req.cookies?.token ||
+        req.headers.authorization?.replace('Bearer ', '');
 
-    if (!authHeader?.startsWith('Bearer ')) {
+    if (!token) {
         return res.status(401).json({ success: false, message: 'No token provided' });
     }
-
-    const token = authHeader.split(' ')[1];
 
     try {
         const decoded = jwt.verify(token, process.env.JWT_SECRET!) as { id: string };

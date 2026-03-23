@@ -1,36 +1,75 @@
-import express, { Application } from 'express';
+import express from 'express';
 import cors from 'cors';
 import helmet from 'helmet';
-import rateLimit from 'express-rate-limit';
+import morgan from 'morgan';
+import cookieParser from 'cookie-parser';
+import { createServer } from 'http';
+import { Server } from 'socket.io';
+import { env } from './config/env';
+import { connectDB } from './config/database';
+
+// Route imports
 import authRoutes from './routes/auth.routes';
+import roomRoutes from './routes/room.routes';
 import executionRoutes from './routes/execution.routes';
+import feedbackRoutes from './routes/feedback.routes';
+import sessionRoutes from './routes/session.routes';
 
-const app: Application = express();
+// Socket handlers
+import { registerRoomHandlers } from './socket/room.handler';
 
-// Security middleware — helmet sets secure HTTP headers
-app.use(helmet());
+// Error middleware (must be last)
+import { errorMiddleware } from './middleware/error.middleware';
 
-// CORS — only allow our Angular app
-app.use(cors({
-    origin: process.env.FRONTEND_URL || 'http://localhost:4200',
-    credentials: true
-}));
+const app = express();
+const httpServer = createServer(app);
 
-// Rate limiting — 100 requests per 15 minutes per IP
-const limiter = rateLimit({
-    windowMs: 15 * 60 * 1000,
-    max: 100,
-    message: 'Too many requests, please try again later.'
+// ── Socket.io server ────────────────────────────────────
+const io = new Server(httpServer, {
+    cors: {
+        origin: env.CLIENT_URL,
+        credentials: true,
+    },
 });
-app.use('/api', limiter);
 
-app.use(express.json({ limit: '10mb' }));
+// Register socket handlers
+io.on('connection', (socket) => {
+    registerRoomHandlers(io, socket);
+});
 
-// Routes
+// ── Express middleware ──────────────────────────────────
+app.use(helmet());
+app.use(cors({
+    origin: env.CLIENT_URL,
+    credentials: true,
+}));
+app.use(express.json({ limit: '10kb' }));
+app.use(cookieParser());
+app.use(morgan(env.NODE_ENV === 'production' ? 'combined' : 'dev'));
+
+// ── Health check ────────────────────────────────────────
+app.get('/health', (_req, res) => {
+    res.json({ status: 'ok', timestamp: new Date().toISOString() });
+});
+
+// ── API Routes ──────────────────────────────────────────
 app.use('/api/auth', authRoutes);
+app.use('/api/rooms', roomRoutes);
 app.use('/api/execute', executionRoutes);
+app.use('/api/feedback', feedbackRoutes);
+app.use('/api/sessions', sessionRoutes);
 
-// Health check endpoint
-app.get('/health', (_, res) => res.json({ status: 'ok' }));
+// ── Global error handler (MUST be last) ────────────────
+app.use(errorMiddleware);
+
+// ── Start server ────────────────────────────────────────
+async function bootstrap() {
+    await connectDB();
+    httpServer.listen(env.PORT, () => {
+        console.log(`🚀 Server running on port ${env.PORT}`);
+    });
+}
+
+bootstrap();
 
 export default app;

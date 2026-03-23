@@ -8,15 +8,27 @@ interface IParticipant {
     joinedAt: Date;
 }
 
+interface IInterviewerNotes {
+    text: string;
+    ratings: {
+        communication: number;
+        problemSolving: number;
+        codeQuality: number;
+    };
+    savedAt?: Date;
+}
+
 export interface IRoom extends Document {
     title: string;
-    code: string;                 // shareable join code (e.g. "ROOM-X7K2")
+    code: string;
     language: string;
-    currentCode: string;          // latest editor content
+    currentCode: string;
     status: RoomStatus;
     createdBy: Types.ObjectId;
+    candidateName?: string;
     participants: IParticipant[];
     expiresAt: Date;
+    interviewerNotes?: IInterviewerNotes;
 }
 
 const roomSchema = new Schema<IRoom>(
@@ -27,6 +39,7 @@ const roomSchema = new Schema<IRoom>(
         currentCode: { type: String, default: '' },
         status: { type: String, enum: ['waiting', 'active', 'completed'], default: 'waiting' },
         createdBy: { type: Schema.Types.ObjectId, ref: 'User', required: true },
+        candidateName: { type: String },
         participants: [{
             userId: { type: Schema.Types.ObjectId, ref: 'User' },
             name: String,
@@ -34,12 +47,19 @@ const roomSchema = new Schema<IRoom>(
             joinedAt: { type: Date, default: Date.now }
         }],
         expiresAt: { type: Date, default: () => new Date(Date.now() + 24 * 60 * 60 * 1000) },
+        interviewerNotes: {
+            text: { type: String, default: '' },
+            ratings: {
+                communication: { type: Number, min: 1, max: 5, default: 3 },
+                problemSolving: { type: Number, min: 1, max: 5, default: 3 },
+                codeQuality: { type: Number, min: 1, max: 5, default: 3 },
+            },
+            savedAt: { type: Date },
+        },
     },
     { timestamps: true }
 );
 
-// Index for fast lookup by join code
-roomSchema.index({ code: 1 });
 roomSchema.index({ createdBy: 1, createdAt: -1 });
 
 export const Room = model<IRoom>('Room', roomSchema);

@@ -30,7 +30,7 @@ export function registerRoomHandlers(io: TypedServer, socket: TypedSocket): void
         // Tell OTHERS in the room that someone joined
         socket.to(roomId).emit('participant:joined', { id: socket.id, name });
 
-        console.log(`👤 ${name} joined room ${roomId}`);
+        console.log(`👤 ${name ?? 'Anonymous'} joined room ${roomId}`);
     });
 
     // ─── CODE CHANGE ──────────────────────────────────────
